@@ -1,4 +1,5 @@
 from app.db import 连接
+from app.modules import tip_15_subtree_busy_inherit as 忙点继承刀口
 
 STUBS = [
     "绑定递归",
@@ -15,7 +16,6 @@ STUBS = [
     "传播涟漪拒卸",
     "名空间冻结写闸",
     "挂载快照钉",
-    "忙点继承",
     "卸载回声账",
     "只读升格窗",
     "窥视审计链",
@@ -63,3 +63,5 @@ def 初始化库() -> None:
         for n in STUBS:
             c.execute("INSERT OR IGNORE INTO 空桩(名) VALUES (?)", (n,))
         c.commit()
+    # 刀口 15：子树忙点闭包票/明细表 + 挂载账父挂列
+    忙点继承刀口.初始化刀口()

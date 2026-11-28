@@ -12,22 +12,38 @@ export default function 入口() {
     setMsg("跑演示…");
     try {
       const ns = await post("/演示/入册", { 别名: "演示主机名空间", 类型: "主机" });
-      const m = await post("/演示/申请挂载", {
+      const p = await post("/演示/申请挂载", {
         名空间键: ns.名空间键,
         源路径: "/var/demo",
         目标路径: "/mnt/demo",
         传播: "private",
       });
-      const b = await post("/演示/占忙点", { 挂载号: m.挂载号, 占用说明: "演示读占用" });
+      // 父挂加子挂，忙点只占在子挂上
+      const c = await post("/演示/申请挂载", {
+        名空间键: ns.名空间键,
+        源路径: "/var/demo/child",
+        目标路径: "/mnt/demo/child",
+        传播: "private",
+        父挂载号: p.挂载号,
+      });
+      const b = await post("/演示/占忙点", { 挂载号: c.挂载号, 占用说明: "仅子忙" });
+      let 拒体 = null;
       try {
-        await post(`/mnt/${m.挂载号}/umount`);
-        setMsg("异常：忙点下卸载竟成功");
+        await post(`/mnt/${p.挂载号}/umount`);
+      } catch (e) {
+        拒体 = e;
+      }
+      if (!拒体) {
+        setMsg("异常：仅子忙时卸父竟成功（漏计子忙）");
         return;
-      } catch (_) {}
+      }
+      setMsg("仅子忙卸父已 BUSY_LEAK 拒闭；释放子忙后再卸…");
       await post(`/busy/${b.忙点号}/release`);
-      await post(`/mnt/${m.挂载号}/umount`);
+      await post(`/mnt/${p.挂载号}/umount`);
       const v = await get("/载界验");
-      setMsg(v.valid ? "演示闭环通过：占忙拒卸 → 释放后卸载。" : "演示完成但载界验未过");
+      setMsg(v.valid
+        ? "演示闭环通过：子忙计入父闭包拒卸 → 释放后空闭包放行。"
+        : "演示完成但载界验未过");
       refresh();
     } catch (e) {
       setMsg(String(e));

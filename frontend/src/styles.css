@@ -157,3 +157,15 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   background: rgba(14, 22, 24, 0.55);
 }
 .格 b { display: block; font-size: 1.4rem; font-family: var(--display); color: var(--path); }
+
+/* 刀口 15：闭包票表与证据牌 */
+.badrow td { background: rgba(224, 112, 96, 0.12); }
+.okrow td { background: rgba(120, 200, 140, 0.08); }
+.证据牌 {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid rgba(140, 190, 180, 0.35);
+  border-radius: 12px;
+  background: rgba(14, 22, 24, 0.55);
+}
+.证据牌 h3 { margin: 0 0 0.5rem; }
